@@ -90,6 +90,12 @@ else if(kw==='氶尣'){
     '<table class="post-table"><tr><th>状态</th><th>标题</th><th>作者</th><th>回复</th><th>最后回复</th></tr>'+
     '<tr><td><span class="tag-open">未解决</span></td><td class="pt-t" onclick="location.href=\'chengwang.html\'">氶尣开始了</td><td>巡查组-柒</td><td>0</td><td>2026-05-23 03:33</td></tr></table>';
 }
+else if(kw==='XS20260523-001'){
+  document.getElementById('forum-body').innerHTML=
+    '<form class="forum-searchbar" onsubmit="return go(this)"><input name="kw" value="'+esc(kw)+'"><button type="submit">搜索</button></form>'+
+    '<table class="post-table"><tr><th>状态</th><th>标题</th><th>作者</th><th>回复</th><th>最后回复</th></tr>'+
+    '<tr><td><span class="tag-open">未解决</span></td><td class="pt-t" onclick="location.href=\'sanshitongtang.html\'">三尸同堂</td><td>巡查组-柒</td><td>0</td><td>2026-05-24 03:07</td></tr></table>';
+}
 else if(kw==='尣'){ location.replace('wang.html'); }
 else if(kw==='你的运气好吗'||kw==='浣犵殑杩愭皵濂藉悧'){
   // 完全空白 + 自动播放倒放音频，播完隔5秒循环
