@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>无法访问此网站</title>
+<style>
+body{margin:0;font-family:"Microsoft YaHei",sans-serif;background:#fff;}
+.block-page{max-width:680px;margin:60px auto;text-align:center;padding:0 20px;}
+.bp-logo{font-size:56px;margin-bottom:18px;}
+h1{font-size:22px;color:#5f6368;letter-spacing:3px;margin-bottom:14px;}
+p{font-size:14px;color:#80868b;line-height:2;margin:6px 0;}
+.err{margin-top:20px;color:#999;font-size:12px;letter-spacing:2px;}
+</style>
+</head>
+<body>
+<div class="block-page">
+<div class="bp-logo">⚠</div>
+<h1>无法访问此网站</h1>
+<p>www.xuanshu-bbs.net 的响应时间过长。</p>
+<p>请检查网络连接，或稍后重试。</p>
+<div class="err">ERR_CONNECTION_TIMED_OUT</div>
+</div>
+
+<script>
+var SAVE_KEY='yexz_save_v1';
+function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){return null;}}
+function writeSave(s){try{localStorage.setItem(SAVE_KEY,JSON.stringify(s));}catch(e){}}
+function patchFlags(patch){var s=loadSave()||{flags:{},wxUnread:{}};s.unlocked=true;s.flags=Object.assign({},s.flags,patch);if(!s.wxUnread)s.wxUnread={};writeSave(s);}
+function isPast(){return new Date()<new Date(2026,6,1);}
+function post(type,extra){try{parent.postMessage(Object.assign({type:type},extra||{}),'*');}catch(e){}}
+window.addEventListener('load',function(){post('url',{url:location.href,fake:document.title||location.href});});
+</script>
+
+</body>
+</html>

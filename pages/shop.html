@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>妙选商城</title>
+<style>
+body{margin:0;font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#f4f5f7;color:#222;user-select:text;-webkit-user-select:text;}
+.shop{display:flex;flex-direction:column;min-height:100vh;}
+.shop-top{background:#fff;padding:14px 26px;font-size:19px;color:#e4393c;letter-spacing:2px;border-bottom:1px solid #eee;}
+.shop-top em{font-style:normal;color:#444;font-size:13px;letter-spacing:1px;margin-left:10px;}
+.shop-main{display:flex;flex:1;}
+.shop-grid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;padding:22px;align-content:start;}
+.pcard{background:#fff;border-radius:8px;padding:14px;text-align:center;}
+.pcard .pc-ico{font-size:40px;}
+.pcard .pc-name{font-size:14px;color:#333;margin:8px 0 4px;}
+.pcard .pc-price{color:#e4393c;font-size:15px;}
+.pcard .pc-add{margin-top:10px;width:100%;background:#e4393c;border:none;color:#fff;padding:7px 0;border-radius:15px;font-size:13px;cursor:pointer;}
+.shop-cart{width:250px;background:#fff;border-left:1px solid #eee;padding:16px;overflow-y:auto;}
+.shop-cart h4{font-size:15px;color:#333;margin-bottom:12px;}
+.cart-item{display:flex;justify-content:space-between;font-size:13px;color:#555;padding:7px 0;border-bottom:1px dashed #eee;}
+.cart-buy{width:100%;margin-top:16px;background:#e4393c;border:none;color:#fff;padding:10px 0;border-radius:20px;font-size:15px;cursor:pointer;}
+.shop.creepy{background:#0d0909;}
+.shop.creepy .shop-top{background:#150d0d;color:#b03a2e;border-bottom:1px solid #2a1616;}
+.shop.creepy .pcard{background:#180f0f;border:1px solid #311a1a;}
+.shop.creepy .pc-name{color:#c8b3a8;}
+.shop.creepy .pc-price{color:#b03a2e;}
+.shop.creepy .pc-add{background:#5a1c16;}
+.shop.creepy .shop-cart{background:#120a0a;border-left:1px solid #2a1616;}
+.shop.creepy .shop-cart h4{color:#b03a2e;}
+.shop.creepy .cart-item{color:#9a857c;border-bottom-color:#2a1818;}
+.shop.creepy .cart-buy{background:#5a1c16;}
+.see-you{position:fixed;top:18%;left:50%;transform:translateX(-50%);color:#e02020;font-size:26px;letter-spacing:14px;z-index:600;pointer-events:none;text-shadow:0 0 18px rgba(224,32,32,.8);animation:pulse 1.2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:.25;}50%{opacity:1;}}
+.modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:500;display:flex;align-items:center;justify-content:center;}
+.modal{width:380px;max-width:92vw;background:#141719;border:1px solid #2c3336;color:#cfd4d7;border-radius:10px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.6);}
+.modal-head{padding:15px 20px;font-size:15px;color:#dfe3e5;border-bottom:1px solid #262c2f;}
+.modal-body{padding:22px 20px;font-size:14px;color:#b9c0c3;line-height:1.8;}
+.modal-body input{width:100%;padding:10px 12px;font-size:14px;border:1px solid #333d42;background:#0e1113;color:#dde1e3;border-radius:4px;outline:none;box-sizing:border-box;margin-top:6px;}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid #262c2f;}
+.modal-foot button{padding:8px 22px;border-radius:4px;font-size:14px;border:none;cursor:pointer;color:#fff;background:#8c2b21;}
+.modal.shake{animation:shake .4s;}
+@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-10px);}40%{transform:translateX(10px);}60%{transform:translateX(-7px);}80%{transform:translateX(7px);}}
+.cam-modal{position:fixed;inset:0;z-index:700;background:#000;display:flex;align-items:center;justify-content:center;}
+.cam-modal video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);}
+.cam-see{position:fixed;top:16%;left:50%;transform:translateX(-50%);z-index:710;color:#ff2020;font-size:34px;letter-spacing:16px;pointer-events:none;text-shadow:0 0 26px rgba(255,32,32,1);animation:pulse 1s ease-in-out infinite;}
+.cam-info{position:fixed;inset:0;z-index:700;background:#050505;display:flex;align-items:center;justify-content:center;}
+.ci-text{color:#ddd;font-size:20px;letter-spacing:3px;line-height:2.2;text-align:center;padding:0 40px;}
+.ci-text b{color:#ff6a5a;}
+.flash-tip{position:fixed;top:14%;left:50%;transform:translateX(-50%);background:rgba(20,24,26,.95);color:#e2e7e9;padding:9px 22px;border-radius:18px;font-size:13px;z-index:900;}
+</style>
+</head>
+<body>
+<div class="shop" id="shop-root"></div>
+
+<script>
+var SAVE_KEY='yexz_save_v1';
+function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){return null;}}
+function writeSave(s){try{localStorage.setItem(SAVE_KEY,JSON.stringify(s));}catch(e){}}
+function patchFlags(patch){var s=loadSave()||{flags:{},wxUnread:{}};s.unlocked=true;s.flags=Object.assign({},s.flags,patch);if(!s.wxUnread)s.wxUnread={};writeSave(s);}
+function isPast(){return new Date()<new Date(2026,6,1);}
+function post(type,extra){try{parent.postMessage(Object.assign({type:type},extra||{}),'*');}catch(e){}}
+window.addEventListener('load',function(){post('url',{url:location.href,fake:document.title||location.href});});
+function shuffle(a){var r=a.slice();for(var i=r.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=r[i];r[i]=r[j];r[j]=t;}return r;}
+</script>
+
+<script>
+var ORDER=['汉堡','电脑','充电宝','黑笔'];
+var NORMAL=[{n:'汉堡',p:19.9,e:'🍔'},{n:'电脑',p:5999,e:'💻'},{n:'充电宝',p:129,e:'🔋'},{n:'黑笔',p:3.5,e:'🖊'},{n:'机械键盘',p:299,e:'⌨️'},{n:'鼠标',p:89,e:'🖱'},{n:'抽纸',p:12.9,e:'🧻'},{n:'运动袜',p:9.9,e:'🧦'}];
+var CREEPY=[{n:'生辰八字',p:1999,e:'📜'},{n:'头发',p:1999,e:'✂️'},{n:'指甲',p:1999,e:'💅'},{n:'照片',p:1999,e:'📷'},{n:'贴身衣物',p:1999,e:'👕'}];
+var DECOYS=[{n:'符纸',p:66,e:'🧧'},{n:'檀香',p:88,e:'🪔'},{n:'红绳',p:33,e:'🧵'},{n:'铜钱',p:99,e:'🪙'},{n:'白蜡烛',p:22,e:'🕯'},{n:'罗盘',p:520,e:'🧭'}];
+function state(){{ var s=loadSave()||{flags:{}}; return s.flags||{}; }}
+function render(){{
+  var f=state();
+  var creepy=!!f.shopRevealed;
+  var root=document.getElementById('shop-root');
+  var items=creepy?shuffle(CREEPY.concat(DECOYS)):NORMAL;
+  var cart=creepy?shuffle(CREEPY.map(function(i){{return {n:i.n,p:i.p};}})):ORDER.slice(0,f.shopSeq||0).map(function(n){{var it=NORMAL.filter(function(x){{return x.n===n;}})[0];return {n:n,p:it?it.p:0};}});
+  var cards=items.map(function(i){{
+    return '<div class="pcard"><div class="pc-ico">'+i.e+'</div><div class="pc-name">'+i.n+'</div><div class="pc-price">¥'+i.p.toFixed(2)+'</div><button class="pc-add" data-n="'+i.n+'">加入购物车</button></div>';
+  }}).join('');
+  var cartHtml=cart.length?cart.map(function(i){{return '<div class="cart-item"><span>'+i.n+'</span><span>¥'+i.p.toFixed(2)+'</span></div>';}}).join(''):'<div style="color:#bbb;font-size:13px">购物车空空如也</div>';
+  root.innerHTML='<div class="shop-top">妙选商城<em>'+(creepy?'· 隐藏界面':'· 正品保障')+'</em></div><div class="shop-main"><div class="shop-grid">'+cards+'</div><div class="shop-cart"><h4>购物车（'+cart.length+'）</h4>'+cartHtml+'<button class="cart-buy" id="cart-buy">'+(creepy?'立即购买':'去结算')+'</button></div></div>';
+  root.className='shop'+(creepy?' creepy':'');
+  root.querySelectorAll('.pc-add').forEach(function(b){{
+    b.addEventListener('click',function(){{
+      var n=b.dataset.n;
+      if(creepy){{ flashTip('它们已经在这里了……'); return; }}
+      var seq=(state().shopSeq||0);
+      if(n===ORDER[seq]){{
+        seq++;
+        patchFlags({shopSeq:seq});
+        if(n==='充电宝'){{ var s=document.createElement('div');s.className='see-you';s.textContent='我看到你了';document.body.appendChild(s);setTimeout(function(){{s.remove();}},2300); }}
+        if(seq===4){{
+          setTimeout(function(){{
+            patchFlags({shopRevealed:true});
+            glitch(render);
+          }},700);
+          return;
+        }}
+        render();
+      }} else {{
+        patchFlags({shopSeq:0});
+        glitch(render);
+      }}
+    }});
+  }});
+  root.querySelector('#cart-buy').addEventListener('click',function(){{
+    if(creepy)askWho(); else flashTip('请先挑选商品');
+  }});
+}}
+function glitch(cb){{
+  var o=document.createElement('div');
+  o.style.cssText='position:fixed;inset:0;background:#000;z-index:860;';
+  document.body.appendChild(o);
+  var n=0;
+  var iv=setInterval(function(){{
+    o.style.background=n%2?'#fff':'#000';
+    o.style.opacity=String(0.4+Math.random()*0.6);
+    if(++n>7){{clearInterval(iv);o.remove();cb();}}
+  }},80);
+}}
+function flashTip(t){{
+  var d=document.createElement('div');d.className='flash-tip';d.textContent=t;document.body.appendChild(d);setTimeout(function(){{d.remove();}},1600);
+}}
+function askWho(){
+  if(document.querySelector('.modal-mask'))return; // 防重复叠加
+  var mask=document.createElement('div');
+  mask.className='modal-mask';
+  mask.innerHTML='<div class="modal"><div class="modal-head">我是谁</div><div class="modal-body"><div style="letter-spacing:6px;color:#d8c0b5;margin-bottom:10px">我是谁？</div><input id="who-input" placeholder="……"><div id="who-err" style="color:#e07a6a;min-height:18px;margin-top:8px"></div></div><div class="modal-foot"><button id="who-go">回答</button></div></div>';
+  document.body.appendChild(mask);
+  var m=mask.querySelector('.modal');
+  var submit=function(){{
+    var v=document.getElementById('who-input').value.trim();
+    if(v==='尣'){{ mask.remove(); camAllow(); }}
+    else {{ document.getElementById('who-err').textContent='……不是。'; m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake'); }}
+  }};
+  document.getElementById('who-go').addEventListener('click',submit);
+  document.getElementById('who-input').addEventListener('keydown',function(e){{ if(e.key==='Enter'){{e.preventDefault();submit();}} }});
+  document.getElementById('who-input').focus();
+}
+async function camAllow(){{
+  var cam=document.createElement('div');
+  cam.className='cam-modal';
+  document.body.appendChild(cam);
+  try{{
+    var stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+    var v=document.createElement('video');
+    v.autoplay=true;v.muted=true;v.playsInline=true;v.srcObject=stream;
+    cam.appendChild(v);
+    var see=document.createElement('div');
+    see.className='cam-see';see.textContent='我看到你了';
+    cam.appendChild(see);
+    setTimeout(function(){{ stream.getTracks().forEach(function(t){{t.stop();}}); cam.remove(); location.href='ritual.html'; }},5000);
+  }}catch(err){{
+    cam.remove();
+    camFallback();
+  }}
+}}
+function camFallback(){{
+  var info=document.createElement('div');
+  info.className='cam-info';
+  info.innerHTML='<div class="ci-text">回头看看门</div>';
+  document.body.appendChild(info);
+  setTimeout(function(){{ info.remove(); location.href='ritual.html'; }},6500);
+}}
+render();
+</script>
+</body>
+</html>

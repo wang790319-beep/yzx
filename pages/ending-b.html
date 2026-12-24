@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>结局 B</title>
+<style>
+body{margin:0;background:radial-gradient(800px 500px at 50% 40%,#140808 0%,#050505 70%);min-height:100vh;color:#b5a49a;font-family:"Microsoft YaHei",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;box-sizing:border-box;user-select:text;-webkit-user-select:text;}
+.ed-tag{color:#7a5a52;letter-spacing:8px;font-size:15px;margin-bottom:20px;text-align:center;}
+.ed-title{color:#d8c0b5;font-size:22px;letter-spacing:4px;margin-bottom:20px;text-align:center;}
+.news-body{max-width:640px;color:#b5a49a;font-size:15px;line-height:2.3;}
+.ed-flavor{max-width:640px;color:#6d5a52;font-size:14px;letter-spacing:2px;line-height:2;margin-top:18px;}
+.news-sign{margin-top:30px;text-align:right;color:#7a6a60;font-size:13px;letter-spacing:3px;max-width:640px;width:100%;}
+.ed-restart{margin-top:40px;background:transparent;border:1px solid #4a3a3a;color:#b5a49a;padding:11px 40px;font-size:14px;letter-spacing:5px;border-radius:4px;cursor:pointer;}
+.ed-restart:hover{border-color:#b03a2e;color:#e8c0b5;}
+</style>
+</head>
+<body>
+<div class="ed-tag">结 局 B</div>
+<div class="ed-title">情 况 通 报</div>
+<div class="news-body"><p>叶子贤因长期情感欺诈、盗取未成年人个人信息、利用非法网站进行恶意诱导，被依法处理、绳之以法。</p></div>
+<div class="ed-flavor">你真牛逼，给你颁个奖</div>
+<div class="news-sign">魔都市公安局 · 2026年7月9日</div>
+<button class="ed-restart" id="ed-restart">重新开始</button>
+<script>
+var SAVE_KEY='yexz_save_v1';
+function post(type,extra){try{parent.postMessage(Object.assign({type:type},extra||{}),'*');}catch(e){}}
+window.addEventListener('load',function(){post('url',{url:location.href,fake:'www.miaoxuan-shop.com/end'});});
+document.getElementById('ed-restart').addEventListener('click',function(){{
+  try{{localStorage.removeItem(SAVE_KEY);}}catch(e){}
+  location.href='../index.html';
+}});
+</script>
+</body>
+</html>

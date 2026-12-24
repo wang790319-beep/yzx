@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>你的搜索记录正在被出售？隐私保护指南来了</title>
+<style>
+body{margin:0;font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#fff;color:#222;user-select:text;-webkit-user-select:text;}
+.article{max-width:780px;margin:0 auto;padding:30px 24px 60px;}
+.article h1{font-size:24px;color:#111;margin-bottom:10px;line-height:1.4;}
+.art-src{color:#8c8c8c;font-size:13px;margin-bottom:22px;}
+.article p{font-size:15px;line-height:2;color:#333;margin-bottom:14px;text-indent:2em;}
+</style>
+</head>
+<body>
+<div class="article">
+<h1>你的搜索记录正在被出售？隐私保护指南来了</h1>
+<div class="art-src">网络安全 特约撰稿人</div>
+<p>“我昨天搜了空调，今天推销电话就打来了。”这样的经历许多人并不陌生。业内人士透露，部分数据黑产确实通过非法渠道交易用户的搜索与浏览记录。</p>
+<p>专家建议：定期清理浏览器记录，关闭非必要的个性化推荐，重要账号开启双重验证，不要在不信任的网站上输入个人信息。</p>
+<p>目前相关部门正在开展“净网”专项行动，已破获多起非法获取公民个人信息案件。</p>
+</div>
+
+<script>
+var SAVE_KEY='yexz_save_v1';
+function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){return null;}}
+function writeSave(s){try{localStorage.setItem(SAVE_KEY,JSON.stringify(s));}catch(e){}}
+function patchFlags(patch){var s=loadSave()||{flags:{},wxUnread:{}};s.unlocked=true;s.flags=Object.assign({},s.flags,patch);if(!s.wxUnread)s.wxUnread={};writeSave(s);}
+function isPast(){return new Date()<new Date(2026,6,1);}
+function post(type,extra){try{parent.postMessage(Object.assign({type:type},extra||{}),'*');}catch(e){}}
+window.addEventListener('load',function(){post('url',{url:location.href,fake:document.title||location.href});});
+function shuffle(a){var r=a.slice();for(var i=r.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=r[i];r[i]=r[j];r[j]=t;}return r;}
+</script>
+
+</body>
+</html>

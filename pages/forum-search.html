@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>玄枢灵异论坛 - 搜索</title>
+<style>
+body{margin:0;font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#101214;color:#c9cdd0;user-select:text;-webkit-user-select:text;}
+a{color:#d6dade;text-decoration:none;}
+.forum{min-height:100vh;display:flex;flex-direction:column;}
+.forum-top{background:#171a1c;border-bottom:1px solid #262b2e;padding:12px 24px;display:flex;align-items:center;gap:22px;}
+.forum-logo{font-size:20px;letter-spacing:4px;color:#e8e4dd;}
+.forum-logo em{font-style:normal;color:#a33;}
+.forum-nav{display:flex;gap:4px;flex:1;}
+.forum-nav button{background:transparent;border:none;color:#9aa0a4;padding:7px 14px;border-radius:4px;font-size:14px;cursor:pointer;}
+.forum-nav button:hover,.forum-nav button.on{background:#22282b;color:#dfe3e5;}
+.forum-user{display:flex;align-items:center;gap:8px;position:relative;}
+.forum-avatar{width:34px;height:34px;border-radius:50%;background:#2d3a2f;color:#cfd8d0;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.forum-login-btn{background:#8c2b21;border:none;color:#f0e6e4;padding:7px 18px;border-radius:4px;font-size:13.5px;cursor:pointer;}
+.user-menu{position:absolute;top:42px;right:0;width:150px;background:#1d2224;border:1px solid #2e3437;border-radius:6px;overflow:hidden;z-index:50;box-shadow:0 12px 30px rgba(0,0,0,.6);}
+.user-menu a{display:block;color:#ccd1d4;padding:10px 16px;font-size:13.5px;text-decoration:none;}
+.user-menu a:hover{background:#262c2f;}
+.user-menu.hidden{display:none;}
+.forum-body{padding:20px 24px 60px;flex:1;}
+.forum-searchbar{display:flex;gap:8px;margin-bottom:18px;}
+.forum-searchbar input{flex:1;max-width:380px;padding:8px 14px;background:#191d1f;border:1px solid #2c3336;border-radius:4px;color:#dde1e3;font-size:14px;outline:none;box-sizing:border-box;}
+.forum-searchbar button{background:#26303a;border:none;color:#c7d0d6;padding:8px 22px;border-radius:4px;font-size:14px;cursor:pointer;}
+.post-table{width:100%;border-collapse:collapse;font-size:14px;}
+.post-table th{text-align:left;color:#7d8488;font-weight:normal;padding:8px 10px;border-bottom:1px solid #262b2e;font-size:13px;}
+.post-table td{padding:12px 10px;border-bottom:1px solid #1d2123;color:#b9bec2;}
+.post-table tr:hover td{background:#161a1c;}
+.pt-t{color:#d6dade;cursor:pointer;}
+.pt-t:hover{color:#ff8d7d;}
+.tag-solved{background:#1d3a26;color:#6fc08a;font-size:12px;padding:2px 8px;border-radius:3px;}
+.tag-open{background:#3a1d1d;color:#e07a6a;font-size:12px;padding:2px 8px;border-radius:3px;}
+.forum-blank{text-align:center;padding:60px 20px;color:#8a9094;}
+.post-detail{background:#171b1d;border:1px solid #262c2f;border-radius:6px;padding:14px 18px;margin:10px 0;font-size:13.5px;line-height:1.9;color:#b9bec2;display:none;}
+.modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:500;display:flex;align-items:center;justify-content:center;}
+.modal{width:380px;max-width:92vw;background:#141719;border:1px solid #2c3336;color:#cfd4d7;border-radius:10px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.6);}
+.modal-head{padding:15px 20px;font-size:15px;color:#dfe3e5;border-bottom:1px solid #262c2f;}
+.modal-body{padding:22px 20px;font-size:14px;color:#b9c0c3;line-height:1.8;}
+.modal-body input{width:100%;padding:10px 12px;font-size:14px;border:1px solid #333d42;background:#0e1113;color:#dde1e3;border-radius:4px;outline:none;box-sizing:border-box;margin-top:6px;}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid #262c2f;}
+.modal-foot button{padding:8px 22px;border-radius:4px;font-size:14px;border:none;cursor:pointer;color:#fff;background:#8c2b21;}
+.modal.shake{animation:shake .4s;}
+@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-10px);}40%{transform:translateX(10px);}60%{transform:translateX(-7px);}80%{transform:translateX(7px);}}
+.trade-tabs{display:flex;gap:4px;margin-bottom:18px;}
+.trade-tabs button{background:transparent;border:1px solid #2c3336;color:#9aa0a4;padding:7px 22px;border-radius:4px;font-size:14px;cursor:pointer;}
+.trade-tabs button.on{background:#262c2f;color:#dfe3e5;border-color:#465056;}
+.order-card{display:flex;align-items:center;gap:16px;background:#181d1f;border:1px solid #2a3134;border-radius:8px;padding:16px 20px;margin-bottom:14px;flex-wrap:wrap;}
+.oc-ico{font-size:30px;}
+.oc-name{font-size:15px;color:#dde1e3;}
+.oc-no{font-size:12px;color:#767d81;margin-top:4px;}
+.oc-price{margin-left:auto;color:#e08a6a;font-size:16px;}
+.oc-btn{background:#263038;border:none;color:#cdd6db;padding:8px 18px;border-radius:4px;font-size:13px;cursor:pointer;}
+.bb-solid{display:inline-block;width:60px;height:15px;background:#000;border-radius:2px;vertical-align:-2px;}
+.fchat-head{padding:12px 18px;border-bottom:1px solid #262b2e;color:#dde1e3;font-size:15px;background:#171a1c;}
+.fchat-msgs{padding:18px 20px;display:flex;flex-direction:column;gap:12px;}
+.fchat-row{display:flex;}
+.fchat-row.me{justify-content:flex-end;}
+.fchat-bubble{max-width:66%;background:#1c2225;color:#cfd4d7;padding:10px 14px;border-radius:6px;font-size:14px;line-height:1.7;}
+.fchat-row.me .fchat-bubble{background:#2c3a2e;}
+.fchat-time{text-align:center;color:#62696d;font-size:11px;margin:8px 0;}
+</style>
+</head>
+<body>
+<div class="forum">
+  <div class="forum-top">
+    <div class="forum-logo">玄枢<em>灵异</em>论坛</div>
+    <div class="forum-nav"><button onclick="location.href='forum.html'">首页</button></div>
+  </div>
+  <div class="forum-body" id="forum-body"></div>
+</div>
+
+<script>
+var SAVE_KEY='yexz_save_v1';
+function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){return null;}}
+function writeSave(s){try{localStorage.setItem(SAVE_KEY,JSON.stringify(s));}catch(e){}}
+function patchFlags(patch){var s=loadSave()||{flags:{},wxUnread:{}};s.unlocked=true;s.flags=Object.assign({},s.flags,patch);if(!s.wxUnread)s.wxUnread={};writeSave(s);}
+function isPast(){return new Date()<new Date(2026,6,1);}
+function post(type,extra){try{parent.postMessage(Object.assign({type:type},extra||{}),'*');}catch(e){}}
+window.addEventListener('load',function(){post('url',{url:location.href,fake:document.title||location.href});});
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+</script>
+
+<script>
+var kw=(new URLSearchParams(location.search).get('kw')||'').trim();
+var save=loadSave()||{flags:{}};
+if(!(save.flags && save.flags.forumLoggedIn)){ location.replace('forum.html'); }
+else if(kw==='氶尣'){
+  document.getElementById('forum-body').innerHTML=
+    '<form class="forum-searchbar" onsubmit="return go(this)"><input name="kw" value="'+esc(kw)+'"><button type="submit">搜索</button></form>'+
+    '<table class="post-table"><tr><th>状态</th><th>标题</th><th>作者</th><th>回复</th><th>最后回复</th></tr>'+
+    '<tr><td><span class="tag-open">未解决</span></td><td class="pt-t" onclick="location.href=\'chengwang.html\'">氶尣开始了</td><td>巡查组-柒</td><td>0</td><td>2026-05-23 03:33</td></tr></table>';
+}
+else if(kw==='尣'){ location.replace('wang.html'); }
+else if(kw==='你的运气好吗'||kw==='浣犵殑杩愭皵濂藉悧'){
+  // 完全空白 + 自动播放倒放音频，播完隔5秒循环
+  document.getElementById('forum-body').innerHTML='';
+  var a=document.createElement('audio');
+  a.src='../assets/chant_reversed.wav';
+  a.preload='auto';
+  document.body.appendChild(a);
+  function playOnce(){ a.currentTime=0; try{ var p=a.play(); if(p&&p.catch)p.catch(function(){}); }catch(e){} }
+  a.addEventListener('ended',function(){ setTimeout(playOnce,5000); });
+  playOnce();
+}
+else if(kw==='运'){
+  document.getElementById('forum-body').innerHTML=
+    '<form class="forum-searchbar" onsubmit="return go(this)"><input name="kw" value="'+esc(kw)+'"><button type="submit">搜索</button></form>'+
+    '<table class="post-table"><tr><th>状态</th><th>标题</th><th>作者</th><th>回复</th><th>最后回复</th></tr>'+
+    '<tr><td><span class="tag-open">未解决</span></td><td class="pt-t" onclick="location.href=\'mingyuntian.html\'">命由天定,运可流转</td><td>春寅</td><td>13</td><td>2026-05-22 22:22</td></tr></table>';
+}
+else{
+  document.getElementById('forum-body').innerHTML=
+    '<form class="forum-searchbar" onsubmit="return go(this)"><input name="kw" value="'+esc(kw)+'"><button type="submit">搜索</button></form>'+
+    '<div class="forum-blank">未找到相关帖子。</div>';
+}
+function go(form){ var k=form.kw.value.trim(); if(!k)return false; location.href='forum-search.html?kw='+encodeURIComponent(k); return false; }
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>叶子贤的电脑</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================= 开场故事 ================= -->
+<div id="screen-intro" class="screen">
+  <div class="intro-box">
+    <h1>失踪的七月</h1>
+    <div class="intro-text">
+      <p>你的朋友<em>叶子贤</em>失踪了。</p>
+      <p>你突袭了<b>天马山庄园</b>，找到了叶子贤的电脑。</p>
+      <p class="intro-end">似乎发现了一些……不为人知的秘密。</p>
+    </div>
+    <button class="btn-primary" id="btn-start">打开电脑</button>
+  </div>
+</div>
+
+<!-- ================= 锁屏（Windows 11 真实风格：两段式） ================= -->
+<div id="screen-lock" class="screen hidden">
+  <div class="lock-wallpaper"></div>
+  <div class="lock-content">
+    <div class="lock-clock" id="lock-clock">--:--</div>
+    <div class="lock-date" id="lock-date">----</div>
+  </div>
+  <div class="lock-login" id="lock-login">
+    <div class="lock-avatar">叶</div>
+    <div class="lock-name">叶子贤</div>
+    <div class="lock-input-area">
+      <div class="lock-input-wrap">
+        <input type="password" id="lock-pass" placeholder="密码" autocomplete="off">
+        <button class="pass-eye" id="lock-eye" type="button">👁</button>
+        <button id="lock-submit" title="登录">➜</button>
+      </div>
+      <div class="lock-err hidden" id="lock-err"></div>
+      <div class="lock-forgot" id="lock-forgot">我忘记了我的密码</div>
+    </div>
+  </div>
+  <div class="lock-corner">
+    <span>📶</span><span>👤</span><span class="power">⏻</span>
+  </div>
+</div>
+
+<!-- ================= 桌面 ================= -->
+<div id="screen-desktop" class="screen hidden">
+  <div id="desktop-icons"></div>
+  <div id="windows-layer"></div>
+  <div id="taskbar">
+    <div class="task-start" title="开始">🪟</div>
+    <div id="task-buttons"></div>
+    <div class="task-right">
+      <div id="task-clock"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 全屏覆盖层 ================= -->
+<div id="overlay-layer"></div>
+
+<script src="game.js"></script>
+</body>
+</html>

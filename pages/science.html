@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>运气可以被科学解释吗？ - 科普专栏</title>
+<style>
+body{margin:0;font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#fff;color:#222;user-select:text;-webkit-user-select:text;}
+a{color:#1a0dab;text-decoration:none;}
+.article{max-width:780px;margin:0 auto;padding:30px 24px 60px;}
+.article h1{font-size:24px;color:#111;margin-bottom:10px;line-height:1.4;}
+.art-src{color:#8c8c8c;font-size:13px;margin-bottom:22px;}
+.article p{font-size:15px;line-height:2;color:#333;margin-bottom:14px;text-indent:2em;}
+.ad-school{margin-top:30px;padding:18px 22px;background:linear-gradient(120deg,#eef6ff,#f6f9ff);border:1px solid #cfe3ff;border-radius:10px;cursor:pointer;}
+.ad-school b{color:#1a6fd6;}
+</style>
+</head>
+<body>
+<div class="article">
+<h1>运气可以被科学解释吗？——从统计学角度聊聊运气</h1>
+<div class="art-src">科普专栏 · 特约作者 · 2026-01-08</div>
+<p>生活中我们常说某人"运气好"，某人"运气差"。但在统计学家眼里，运气更像是一连串随机事件在概率上的自然波动。</p>
+<p>抛一枚硬币，正反面各50%。连续抛出十次正面，你会惊叹"运气爆棚"，但从大数定律看，只要抛得足够多，正面出现的频率必然趋向50%。</p>
+<p>心理学中的"幸存者偏差"也常被误认为运气：我们只看到中奖的人，却看不到千千万万没中奖的人。</p>
+<p>此外，"均值回归"现象表明，极端的好运或厄运之后，事情往往向平均水平回落——这并非玄学，而是统计规律。</p>
+<p>所以，与其把命运交给运气，不如交给概率：多尝试、多准备、多做正确的事，才是真正提高"运气"的科学方法。</p>
+</div>
+
+<script>
+var SAVE_KEY='yexz_save_v1';
+function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){return null;}}
+function writeSave(s){try{localStorage.setItem(SAVE_KEY,JSON.stringify(s));}catch(e){}}
+function patchFlags(patch){var s=loadSave()||{flags:{},wxUnread:{}};s.unlocked=true;s.flags=Object.assign({},s.flags,patch);if(!s.wxUnread)s.wxUnread={};writeSave(s);}
+function isPast(){return new Date()<new Date(2026,6,1);}
+function post(type,extra){try{parent.postMessage(Object.assign({type:type},extra||{}),'*');}catch(e){}}
+window.addEventListener('load',function(){post('url',{url:location.href,fake:document.title||location.href});});
+</script>
+
+</body>
+</html>

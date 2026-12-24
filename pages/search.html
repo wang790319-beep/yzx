@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>识海搜索</title>
+<style>
+body{margin:0;font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#fff;color:#222;user-select:text;-webkit-user-select:text;}
+a{color:#1a0dab;text-decoration:none;}a:hover{text-decoration:underline;}
+.wrap{max-width:860px;margin:0 auto;padding:24px 28px 60px;}
+.se-logo{text-align:center;font-size:42px;font-weight:bold;color:#1a6fd6;letter-spacing:6px;margin:30px 0 22px;}
+.se-logo span{color:#e05c4a;}
+.se-searchbox{display:flex;max-width:560px;margin:0 auto;}
+.se-searchbox input{flex:1;padding:11px 16px;font-size:15px;border:2px solid #1a6fd6;border-right:none;border-radius:20px 0 0 20px;outline:none;}
+.se-searchbox button{padding:0 30px;background:#1a6fd6;color:#fff;border:none;border-radius:0 20px 20px 0;font-size:15px;cursor:pointer;}
+.se-history{margin:26px auto 0;max-width:560px;}
+.se-history h4{font-size:13px;color:#999;margin-bottom:8px;}
+.hi{display:flex;align-items:center;gap:8px;padding:7px 4px;font-size:13.5px;color:#1a0dab;cursor:pointer;border-radius:4px;}
+.hi:hover{background:#f4f7ff;}
+.hi.locked{color:#b5b5b5;cursor:not-allowed;}
+.se-hot{margin:30px auto 0;max-width:560px;}
+.se-hot h4{font-size:13px;color:#999;margin-bottom:8px;}
+.hot-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.hot-card{border:1px solid #eee;border-radius:8px;padding:12px 14px;cursor:pointer;}
+.hot-card:hover{box-shadow:0 4px 14px rgba(0,0,0,.08);}
+.hot-card .hc-t{font-size:14px;color:#222;line-height:1.5;}
+.hot-card .hc-s{font-size:12px;color:#999;margin-top:6px;}
+.se-results{padding:22px 12%;}
+.rq{font-size:14px;color:#777;padding-bottom:12px;border-bottom:1px solid #eee;}
+.result-item{padding:16px 4px;border-bottom:1px solid #f0f0f0;cursor:pointer;}
+.result-item:hover{background:#fafcff;}
+.ri-t{font-size:16px;color:#1a0dab;}
+.ri-u{font-size:12px;color:#2e8b57;margin:4px 0;}
+.ri-d{font-size:13px;color:#666;line-height:1.6;}
+.no-results{padding:40px;text-align:center;color:#999;font-size:15px;}
+.se-sugg{margin-top:26px;}
+.se-sugg h4{font-size:13px;color:#999;margin-bottom:10px;}
+.sugg{display:inline-block;padding:6px 14px;margin:0 8px 8px 0;background:#f2f6ff;border:1px solid #d9e4ff;border-radius:16px;font-size:13px;color:#1a0dab;cursor:pointer;}
+.article{max-width:780px;margin:0 auto;padding:30px 24px 60px;}
+.article h1{font-size:24px;color:#111;margin-bottom:10px;line-height:1.4;}
+.art-src{color:#8c8c8c;font-size:13px;margin-bottom:22px;}
+.article p{font-size:15px;line-height:2;color:#333;margin-bottom:14px;text-indent:2em;}
+.ad-school{margin-top:30px;padding:18px 22px;background:linear-gradient(120deg,#eef6ff,#f6f9ff);border:1px solid #cfe3ff;border-radius:10px;cursor:pointer;}
+.ad-school b{color:#1a6fd6;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+var SAVE_KEY='yexz_save_v1';
+function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){return null;}}
+function writeSave(s){try{localStorage.setItem(SAVE_KEY,JSON.stringify(s));}catch(e){}}
+function patchFlags(patch){var s=loadSave()||{flags:{},wxUnread:{}};s.unlocked=true;s.flags=Object.assign({},s.flags,patch);if(!s.wxUnread)s.wxUnread={};writeSave(s);}
+function isPast(){try{var t=localStorage.getItem('yexz_timesim');var d=t?new Date(t):new Date();return d<new Date(2026,6,1);}catch(e){return new Date()<new Date(2026,6,1);}}
+function post(type,extra){try{parent.postMessage(Object.assign({type:type},extra||{}),'*');}catch(e){}}
+window.addEventListener('load',function(){post('url',{url:location.href,fake:document.title||location.href});});
+</script>
+
+<script>
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+var q = new URLSearchParams(location.search).get('q') || '';
+if (isPast()) {
+  // 过去时间：搜什么都只有"灵异论坛官网"
+  document.getElementById('root').innerHTML =
+    '<div class="se-results"><div class="rq">为您找到 1 条结果，用时 0.03 秒</div>' +
+    '<div class="result-item" id="past-forum"><div class="ri-t">灵异论坛官网</div><div class="ri-u">www.xuanshu-bbs.net</div><div class="ri-d">玄枢灵异论坛——真实事件的另一个名字。</div></div></div>';
+  document.getElementById('past-forum').addEventListener('click', function() { post('zalgo'); });
+} else {
+  var t = q.trim();
+  var target = null;
+  if (t === '运气这个东西真的存在吗') target = 'resultsluck.html';
+  else if (t === '当你运气不好怎么办') target = 'luckpost.html';
+  else if (t === '爱得思数学P3知识点') target = 'p3.html';
+  else if (t === '灵异论坛官网') {
+    var save = loadSave() || {flags:{}};
+    target = (save.flags && save.flags.masterSeen) ? 'forum.html' : 'forum-blocked.html';
+  }
+  if (target) { location.replace(target); }
+  else {
+    document.getElementById('root').innerHTML =
+      '<div class="se-results"><div class="rq">“' + esc(q) + '” —— 为您找到 0 条结果</div>' +
+      '<div class="no-results">很抱歉，没有找到与“' + esc(q) + '”相关的内容。<br>换个关键词试试？</div>' +
+      '<div class="se-sugg"><h4>大家还在搜</h4>' +
+      ['运气测试','转运方法','风水大师','星座运势','彩票中奖技巧','失眠怎么办'].map(function(k){return '<span class="sugg" data-q="'+k+'">'+k+'</span>';}).join('') +
+      '</div></div>';
+    document.querySelectorAll('.sugg').forEach(function(s){
+      s.addEventListener('click', function(){ location.href = 'search.html?q=' + encodeURIComponent(s.dataset.q); });
+    });
+  }
+}
+</script>
+</body>
+</html>

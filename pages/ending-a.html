@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>结局 A</title>
+<style>
+body{margin:0;background:radial-gradient(800px 500px at 50% 40%,#140808 0%,#050505 70%);min-height:100vh;color:#d8c0b5;font-family:"Microsoft YaHei",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;text-align:center;box-sizing:border-box;user-select:text;-webkit-user-select:text;}
+.ed-tag{color:#7a5a52;letter-spacing:8px;font-size:15px;margin-bottom:20px;}
+.ed-title{color:#d8c0b5;font-size:28px;letter-spacing:6px;line-height:1.7;max-width:720px;margin-bottom:24px;}
+.ed-flavor{color:#6d5a52;font-size:14px;letter-spacing:2px;line-height:2;max-width:640px;}
+.ed-restart{margin-top:40px;background:transparent;border:1px solid #4a3a3a;color:#b5a49a;padding:11px 40px;font-size:14px;letter-spacing:5px;border-radius:4px;cursor:pointer;}
+.ed-restart:hover{border-color:#b03a2e;color:#e8c0b5;}
+</style>
+</head>
+<body>
+<div class="ed-tag">结 局 A</div>
+<div class="ed-title">你成为了一个成功人士，<br>至于其他人重要吗？</div>
+<div class="ed-flavor">没有人再提起那个失踪的七月。<br>只是偶尔照镜子的时候，你会觉得，<br>镜子里的人，也在看你。</div>
+<button class="ed-restart" id="ed-restart">重新开始</button>
+<script>
+var SAVE_KEY='yexz_save_v1';
+function post(type,extra){try{parent.postMessage(Object.assign({type:type},extra||{}),'*');}catch(e){}}
+window.addEventListener('load',function(){post('url',{url:location.href,fake:'www.miaoxuan-shop.com/end'});});
+document.getElementById('ed-restart').addEventListener('click',function(){{
+  try{{localStorage.removeItem(SAVE_KEY);}}catch(e){}
+  location.href='../index.html';
+}});
+</script>
+</body>
+</html>

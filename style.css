@@ -1,0 +1,659 @@
+/* ============================================================
+   叶子贤的电脑 —— 网页解密游戏
+   ============================================================ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --win-title: #2b2b2b;
+  --accent: #c0392b;
+  --wechat-bg: #f5f5f5;
+  --wechat-list: #e7e7e7;
+  --green: #95ec69;
+  --ink: #191919;
+}
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+  background: #000;
+  color: #222;
+  /* 所有文字可选中复制 */
+  user-select: text;
+  -webkit-user-select: text;
+}
+.hidden { display: none !important; }
+.screen { position: fixed; inset: 0; }
+button { font-family: inherit; cursor: pointer; }
+input, textarea { font-family: inherit; }
+::selection { background: #ffe45c; color: #111; }
+
+/* ================= 开场 ================= */
+#screen-intro {
+  background: radial-gradient(1200px 700px at 50% 30%, #1d2620 0%, #0b0e0c 60%, #000 100%);
+  display: flex; align-items: center; justify-content: center;
+}
+.intro-box { max-width: 640px; max-height: 92vh; overflow-y: auto; padding: 48px; color: #cfd8d0; text-align: center; }
+.intro-box h1 {
+  font-size: 42px; letter-spacing: 12px; color: #e8efe9;
+  text-shadow: 0 0 24px rgba(120, 255, 160, .15);
+  margin-bottom: 36px;
+}
+.intro-text p { font-size: 16px; line-height: 2.1; margin-bottom: 10px; color: #aab5ac; }
+.intro-text em { font-style: normal; color: #ffd7a8; }
+.intro-text b { color: #f0f4f1; }
+.intro-text .intro-end { margin-top: 26px; font-size: 22px; letter-spacing: 8px; color: #ff9c8a; }
+.btn-primary {
+  margin-top: 34px; padding: 12px 42px; font-size: 16px; letter-spacing: 4px;
+  background: transparent; color: #dce8de; border: 1px solid #5a6b5e; border-radius: 4px;
+  transition: all .25s;
+}
+.btn-primary:hover { background: #18241b; border-color: #9fb8a3; box-shadow: 0 0 18px rgba(120,255,160,.18); }
+
+/* ================= 锁屏（Windows 11 真实风格：两段式） ================= */
+#screen-lock { background: #0a1018; overflow: hidden; }
+.lock-wallpaper {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(820px 560px at 30% 78%, rgba(60,120,220,.38), transparent 62%),
+    radial-gradient(900px 640px at 76% 26%, rgba(90,160,255,.30), transparent 60%),
+    radial-gradient(600px 420px at 58% 44%, rgba(140,120,255,.18), transparent 65%),
+    linear-gradient(168deg, #12203a 0%, #0d1726 55%, #080e18 100%);
+  transition: filter .5s ease, transform .6s ease;
+}
+#screen-lock.live .lock-wallpaper {
+  filter: blur(18px) brightness(.82);
+  transform: scale(1.06);
+}
+/* 第一段：锁屏时钟（Windows 细体大字） */
+.lock-content {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center;
+  transition: opacity .32s ease, transform .45s cubic-bezier(.2,.7,.3,1);
+}
+.lock-clock {
+  margin-top: clamp(64px, 15vh, 168px);
+  font-size: clamp(58px, 10.5vw, 104px); font-weight: 200; color: #f5f9fb; letter-spacing: 2px;
+  text-shadow: 0 2px 26px rgba(0,0,0,.5);
+}
+.lock-date { margin-top: 2px; font-size: clamp(14px, 1.7vw, 19px); font-weight: 400; color: #dbe6eb; letter-spacing: 2px; }
+#screen-lock.live .lock-content { opacity: 0; transform: translateY(-120px); pointer-events: none; }
+/* 第二段：登录界面（居中头像 + 密码框） */
+.lock-login {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  opacity: 0; pointer-events: none;
+  transition: opacity .35s ease .08s;
+}
+#screen-lock.live .lock-login { opacity: 1; pointer-events: auto; }
+.lock-avatar {
+  width: 96px; height: 96px; border-radius: 50%;
+  background: linear-gradient(135deg, #6b9fd8, #2e5488);
+  color: #f2f7fb; font-size: 42px; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 18px rgba(0,0,0,.35);
+}
+.lock-name { font-size: 20px; font-weight: 400; color: #f2f7fa; letter-spacing: 1px; }
+.lock-input-area { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 14px; }
+.lock-input-wrap { position: relative; width: 340px; }
+.lock-input-wrap input {
+  width: 100%; padding: 11px 84px 11px 14px; font-size: 15px; letter-spacing: 3px;
+  background: rgba(255,255,255,.92); border: none; border-radius: 4px; color: #1a1a1a; outline: none;
+}
+.lock-input-wrap .pass-eye { right: 42px; color: #555; }
+.lock-input-wrap .pass-eye:hover { color: #111; }
+.lock-input-wrap input::placeholder { color: #8a8a8a; letter-spacing: 2px; }
+.lock-input-wrap input:focus { box-shadow: 0 0 0 2px rgba(0,120,212,.55), 0 0 0 4px rgba(255,255,255,.55); }
+#lock-submit {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  width: 32px; height: 32px; border: none; border-radius: 50%;
+  background: transparent; color: #1a1a1a; font-size: 16px; line-height: 1;
+}
+#lock-submit:hover { background: rgba(0,0,0,.08); }
+.lock-input-wrap.shake { animation: shake .4s; }
+.lock-err { color: #d13438; font-size: 13px; letter-spacing: 1px; min-height: 16px; }
+.lock-forgot { font-size: 12.5px; color: #0f6cbd; letter-spacing: .5px; cursor: pointer; }
+.lock-forgot:hover { text-decoration: underline; }
+.lock-corner {
+  position: absolute; right: 20px; bottom: 14px;
+  display: flex; gap: 18px; align-items: center;
+  color: #e9f0f4; font-size: 15px; opacity: .92;
+}
+.lock-corner .power { font-size: 19px; }
+
+/* 密码提示弹窗 */
+.hint-box {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 420px; padding: 22px 26px; background: #131a17; border: 1px solid #46584e; border-radius: 8px;
+  color: #dbe6de; box-shadow: 0 18px 60px rgba(0,0,0,.7); z-index: 40;
+}
+.hint-box h3 { font-size: 15px; letter-spacing: 3px; margin-bottom: 14px; color: #ffd9a8; }
+.hint-box .hint-line { font-size: 14px; line-height: 1.9; color: #b9c6bd; }
+.blackbox {
+  display: inline-block; margin-top: 12px; padding: 8px 12px; max-width: 100%;
+  background: #000; color: #000; font-size: 13px; line-height: 1.7; border-radius: 4px;
+  user-select: text; -webkit-user-select: text; overflow: hidden; word-break: break-all;
+}
+.hint-box .close-x { float: right; color: #7d8d83; cursor: pointer; font-size: 16px; }
+.hint-box .close-x:hover { color: #e74c3c; }
+
+/* ================= 桌面（Windows 11 风格） ================= */
+#screen-desktop {
+  background:
+    radial-gradient(1000px 700px at 78% 22%, rgba(110,170,255,.30), transparent 60%),
+    radial-gradient(700px 520px at 20% 80%, rgba(80,140,240,.28), transparent 62%),
+    radial-gradient(560px 420px at 46% 48%, rgba(150,130,255,.16), transparent 65%),
+    linear-gradient(165deg, #1c3a66 0%, #12294a 55%, #0a1830 100%);
+}
+#desktop-icons { position: absolute; top: 18px; left: 14px; display: flex; flex-direction: column; gap: 18px; flex-wrap: wrap; max-height: 86%; }
+.desktop-icon {
+  width: 86px; padding: 10px 4px; text-align: center; color: #dce8e0; border-radius: 6px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; transition: background .15s;
+}
+.desktop-icon:hover { background: rgba(255,255,255,.08); }
+.desktop-icon .ic {
+  width: 46px; height: 46px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-size: 24px; color: #fff; box-shadow: 0 6px 16px rgba(0,0,0,.45);
+}
+.desktop-icon .lb { font-size: 12.5px; text-shadow: 0 1px 3px rgba(0,0,0,.9); }
+
+/* ================= 任务栏 ================= */
+#taskbar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 44px;
+  background: rgba(12,17,15,.92); backdrop-filter: blur(8px);
+  display: flex; align-items: center; padding: 0 10px; z-index: 300;
+  border-top: 1px solid rgba(255,255,255,.06);
+}
+.task-start { color: #bfe3c8; font-size: 20px; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+.task-start:hover { background: rgba(255,255,255,.08); }
+#task-buttons { flex: 1; display: flex; gap: 6px; padding: 0 10px; overflow: hidden; }
+.task-btn {
+  max-width: 160px; padding: 5px 14px; font-size: 13px; color: #cfd9d1; border-radius: 4px;
+  background: rgba(255,255,255,.05); display: flex; gap: 8px; align-items: center; cursor: pointer;
+  white-space: nowrap; overflow: hidden;
+}
+.task-btn.active { background: rgba(255,255,255,.14); }
+.task-right { color: #c8d4cb; font-size: 13px; padding: 0 8px; }
+#task-clock { cursor: pointer; letter-spacing: 1px; }
+#task-clock.sim { color: #ff6f5f; }
+
+/* ================= 窗口 ================= */
+.window {
+  position: absolute; min-width: 320px; min-height: 220px;
+  background: #f7f7f7; border-radius: 8px; overflow: hidden;
+  box-shadow: 0 18px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.07);
+  display: flex; flex-direction: column; z-index: 100;
+}
+.window.focused { z-index: 200; }
+.win-titlebar {
+  height: 34px; background: var(--win-title); color: #e8e8e8; display: flex; align-items: center;
+  padding: 0 6px 0 12px; cursor: move; flex: 0 0 auto;
+}
+.win-titlebar .wt-title { flex: 1; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.win-btns { display: flex; gap: 2px; }
+.win-btns span {
+  width: 38px; height: 26px; display: flex; align-items: center; justify-content: center;
+  color: #d8d8d8; font-size: 13px; border-radius: 4px;
+}
+.win-btns span:hover { background: rgba(255,255,255,.15); }
+.win-btns .win-close:hover { background: #e81123; color: #fff; }
+.win-body { flex: 1; overflow: hidden; position: relative; display: flex; }
+
+/* ================= 微信 ================= */
+.wx-wrap { display: flex; flex: 1; height: 100%; }
+.wx-list {
+  width: 250px; background: var(--wechat-list); border-right: 1px solid #d5d5d5;
+  overflow-y: auto; position: relative; flex: 0 0 auto;
+}
+.wx-search { padding: 10px 12px 6px; }
+.wx-search input {
+  width: 100%; padding: 6px 10px; font-size: 13px; border: none; border-radius: 4px; background: #d9d9d9; outline: none;
+}
+.wx-contact { display: flex; align-items: center; padding: 11px 12px; cursor: pointer; position: relative; }
+.wx-contact:hover { background: #dcdcdc; }
+.wx-contact.active { background: #cbcbcb; }
+.wx-contact .av {
+  width: 42px; height: 42px; border-radius: 6px; flex: 0 0 auto; color: #fff; font-size: 18px;
+  display: flex; align-items: center; justify-content: center; position: relative;
+}
+.wx-contact .meta { flex: 1; margin-left: 10px; min-width: 0; }
+.wx-contact .nm { font-size: 14px; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wx-contact .pr { font-size: 12px; color: #8c8c8c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.wx-contact .side { flex: 0 0 auto; margin-left: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+.wx-contact .rt { font-size: 11px; color: #9a9a9a; }
+.wx-badge {
+  min-width: 17px; height: 17px; padding: 0 5px;
+  background: #fa5151; color: #fff; border-radius: 9px; font-size: 11px; line-height: 17px; text-align: center;
+}
+.pin-tag { display: inline-block; background: #e5e5e5; color: #888; font-size: 10px; padding: 0 4px; border-radius: 2px; margin-left: 6px; vertical-align: 1px; }
+.wx-chat { flex: 1; display: flex; flex-direction: column; background: var(--wechat-bg); position: relative; }
+.wx-chat-head {
+  height: 52px; border-bottom: 1px solid #e0e0e0; background: #f5f5f5;
+  display: flex; align-items: center; padding: 0 16px; font-size: 15px; color: #222;
+}
+.wx-msgs { flex: 1; overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.wx-time { text-align: center; color: #b0b0b0; font-size: 11px; margin: 6px 0; }
+.wx-row { display: flex; }
+.wx-row.me { justify-content: flex-end; }
+.wx-bubble { max-width: 68%; padding: 9px 12px; border-radius: 6px; font-size: 14px; line-height: 1.55; background: #fff; color: #222; word-break: break-word; position: relative; }
+.wx-row.me .wx-bubble { background: var(--green); }
+.wx-bubble::before { content: ""; position: absolute; top: 12px; left: -5px; border: 5px solid transparent; border-right-color: #fff; }
+.wx-row.me .wx-bubble::before { left: auto; right: -5px; border-right-color: transparent; border-left-color: var(--green); }
+.wx-bubble .bt { display: block; font-size: 11px; color: #9c9c9c; margin-top: 4px; text-align: right; }
+.wx-transfer {
+  background: #fff; border-radius: 6px; width: 210px; padding: 10px 14px; font-size: 13.5px; color: #222;
+  display: flex; align-items: center; gap: 12px;
+}
+.wx-transfer .tf-ico { width: 34px; height: 34px; border-radius: 4px; background: #fa9d3b; color: #fff; font-size: 16px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.wx-transfer .tf-amt { font-size: 15px; }
+.wx-transfer .tf-st { font-size: 12px; color: #9c9c9c; margin-top: 3px; }
+.wx-call {
+  background: #fff; border-radius: 6px; padding: 8px 14px; font-size: 13px; color: #666;
+  display: flex; align-items: center; gap: 8px;
+}
+.wx-call .ci { color: #576b95; font-size: 15px; }
+.wx-empty { flex: 1; display: flex; align-items: center; justify-content: center; color: #b0b0b0; font-size: 14px; }
+
+/* 微信-大师模式 */
+.wx-master { background: #0a0a0a; }
+.wx-master .wx-msgs { background: #0a0a0a; }
+.wx-master .wx-chat-head { background: #101010; border-color: #222; color: #e8e8e8; }
+.wx-master .wx-bubble { background: #171717; color: #d8d8d8; border: 1px solid #2c2c2c; }
+.wx-master .wx-bubble::before { border-right-color: #171717; }
+.eye-bg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.eye-bg svg { width: 78%; max-width: 420px; opacity: .92; filter: drop-shadow(0 0 24px rgba(160,0,0,.35)); }
+.wx-master .wx-contact .nm { color: #e0e0e0; }
+.wx-master .wx-contact .pr { color: #777; }
+.wx-master .wx-contact .rt { color: #5f6669; }
+.wx-master .wx-contact:hover, .wx-master .wx-contact.active { background: rgba(255,255,255,.05); }
+.wx-master .wx-search input { background: #1d1d1d; color: #ccc; }
+
+/* ================= 浏览器 / 搜索引擎 ================= */
+.browser { display: flex; flex-direction: column; flex: 1; background: #fff; }
+.browser-toolbar { display: flex; align-items: center; gap: 6px; padding: 7px 10px; background: #f2f2f2; border-bottom: 1px solid #ddd; flex: 0 0 auto; }
+.browser-toolbar .bt-btn {
+  width: 30px; height: 28px; border: none; background: transparent; border-radius: 4px; color: #555; font-size: 15px;
+}
+.browser-toolbar .bt-btn:hover:not(:disabled) { background: #e0e0e0; }
+.browser-toolbar .bt-btn:disabled { color: #c2c2c2; }
+.browser-url {
+  flex: 1; display: flex; align-items: center; background: #fff; border: 1px solid #ddd; border-radius: 16px; padding: 3px 14px; gap: 8px;
+}
+.browser-url .lock-i { color: #888; font-size: 12px; }
+.browser-url .url-text { font-size: 12.5px; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.browser-content { flex: 1; overflow-y: auto; background: #fff; }
+
+/* 搜索主页 */
+.se-home { padding: 26px 10%; }
+.se-logo { text-align: center; font-size: 44px; font-weight: bold; color: #1a6fd6; letter-spacing: 6px; margin: 26px 0 22px; }
+.se-logo span { color: #e05c4a; }
+.se-searchbox { display: flex; max-width: 560px; margin: 0 auto; }
+.se-searchbox input {
+  flex: 1; padding: 11px 16px; font-size: 15px; border: 2px solid #1a6fd6; border-right: none; border-radius: 20px 0 0 20px; outline: none;
+}
+.se-searchbox button {
+  padding: 0 30px; background: #1a6fd6; color: #fff; border: none; border-radius: 0 20px 20px 0; font-size: 15px;
+}
+.se-searchbox button:hover { background: #155cb5; }
+.se-history { margin: 26px auto 0; max-width: 560px; }
+.se-history h4 { font-size: 13px; color: #999; margin-bottom: 8px; }
+.se-history .hi { display: flex; align-items: center; gap: 8px; padding: 7px 4px; font-size: 13.5px; color: #1a0dab; cursor: pointer; border-radius: 4px; }
+.se-history .hi:hover { background: #f4f7ff; }
+.se-history .hi.locked { color: #b5b5b5; cursor: not-allowed; }
+.se-hot { margin: 30px auto 0; max-width: 560px; }
+.se-hot h4 { font-size: 13px; color: #999; margin-bottom: 8px; }
+.hot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hot-card { border: 1px solid #eee; border-radius: 8px; padding: 12px 14px; cursor: pointer; transition: box-shadow .2s; }
+.hot-card:hover { box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+.hot-card .hc-t { font-size: 14px; color: #222; line-height: 1.5; }
+.hot-card .hc-s { font-size: 12px; color: #999; margin-top: 6px; }
+
+/* 搜索结果页 */
+.se-results { padding: 22px 12%; }
+.se-results .rq { font-size: 14px; color: #777; padding-bottom: 12px; border-bottom: 1px solid #eee; }
+.se-sugg { margin-top: 26px; }
+.se-sugg h4 { font-size: 13px; color: #999; margin-bottom: 10px; }
+.se-sugg .sugg {
+  display: inline-block; padding: 6px 14px; margin: 0 8px 8px 0;
+  background: #f2f6ff; border: 1px solid #d9e4ff; border-radius: 16px;
+  font-size: 13px; color: #1a0dab; cursor: pointer;
+}
+.se-sugg .sugg:hover { background: #e6eeff; }
+.result-item { padding: 16px 4px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+.result-item:hover { background: #fafcff; }
+.result-item .ri-t { font-size: 16px; color: #1a0dab; }
+.result-item .ri-u { font-size: 12px; color: #2e8b57; margin: 4px 0; }
+.result-item .ri-d { font-size: 13px; color: #666; line-height: 1.6; }
+.no-results { padding: 60px; text-align: center; color: #999; font-size: 15px; }
+
+/* 文章页 */
+.article { max-width: 780px; margin: 0 auto; padding: 30px 24px 60px; }
+.article h1 { font-size: 26px; color: #111; margin-bottom: 10px; line-height: 1.4; }
+.article .art-src { color: #8c8c8c; font-size: 13px; margin-bottom: 22px; }
+.article p { font-size: 15px; line-height: 2; color: #333; margin-bottom: 14px; text-indent: 2em; }
+.article .ad-school {
+  margin-top: 30px; padding: 18px 22px; background: linear-gradient(120deg, #eef6ff, #f6f9ff);
+  border: 1px solid #cfe3ff; border-radius: 10px; cursor: pointer; text-indent: 0;
+}
+.article .ad-school b { color: #1a6fd6; }
+
+/* 千度帖子（运气帖） */
+.qdb { max-width: 720px; margin: 0 auto; padding: 26px 20px 80px; }
+.qdb h1 { font-size: 22px; color: #222; margin-bottom: 6px; }
+.qdb .qdb-bar { font-size: 12px; color: #999; margin-bottom: 18px; }
+.qdb .post-line { font-size: 15px; line-height: 2.2; color: #2c2c2c; word-break: break-all; }
+.qdb .post-line.weird { color: #5a3b3b; }
+.qdb .post-line.zal { color: #8a1010; font-size: 22px; font-weight: bold; letter-spacing: 4px !important; }
+.qdb .post-line.zal-light { color: #7a1010; font-weight: bold; }
+.qdb .post-line.morph { color: #a00; font-weight: bold; letter-spacing: 2px; }
+.qdb-end { text-align: center; color: #bbb; padding: 30px 0; font-size: 13px; }
+
+/* 网安拦截页 */
+.block-page { max-width: 680px; margin: 60px auto; text-align: center; }
+.block-page .bp-logo { font-size: 56px; margin-bottom: 18px; }
+.block-page h1 { font-size: 24px; color: #c0392b; letter-spacing: 4px; margin-bottom: 14px; }
+.block-page p { font-size: 14px; color: #666; line-height: 2; }
+.block-page .bp-stamp {
+  display: inline-block; margin-top: 26px; padding: 8px 30px; border: 3px solid #c0392b; color: #c0392b;
+  font-size: 18px; letter-spacing: 8px; transform: rotate(-6deg); border-radius: 4px;
+}
+
+/* 冬至事件 SCP 风 */
+.scp { max-width: 760px; margin: 0 auto; padding: 26px 30px 70px; font-family: "Microsoft YaHei", monospace; }
+.scp .scp-top { border-bottom: 3px double #333; padding-bottom: 14px; margin-bottom: 20px; }
+.scp h1 { font-size: 22px; letter-spacing: 2px; color: #111; }
+.scp .scp-id { color: #c0392b; font-size: 13px; margin-top: 8px; letter-spacing: 1px; }
+.scp h3 { margin: 22px 0 8px; font-size: 15px; color: #1c1c1c; }
+.scp p { font-size: 14px; line-height: 1.95; color: #2c2c2c; margin-bottom: 10px; text-indent: 2em; }
+.scp .scp-censor { margin-top: 30px; padding: 10px 16px; background: #f4f4f4; border-left: 4px solid #c0392b; font-size: 13px; color: #555; }
+
+/* ================= 灵异论坛 ================= */
+.forum { background: #101214; min-height: 100%; color: #c9cdd0; display: flex; flex-direction: column; }
+.forum-top {
+  background: #171a1c; border-bottom: 1px solid #262b2e; padding: 12px 24px;
+  display: flex; align-items: center; gap: 22px;
+}
+.forum-logo { font-size: 20px; letter-spacing: 4px; color: #e8e4dd; }
+.forum-logo em { font-style: normal; color: #a33; }
+.forum-nav { display: flex; gap: 4px; flex: 1; }
+.forum-nav button {
+  background: transparent; border: none; color: #9aa0a4; padding: 7px 14px; border-radius: 4px; font-size: 14px;
+}
+.forum-nav button:hover, .forum-nav button.on { background: #22282b; color: #dfe3e5; }
+.forum-user { display: flex; align-items: center; gap: 8px; position: relative; }
+.forum-avatar {
+  width: 34px; height: 34px; border-radius: 50%; background: #2d3a2f; color: #cfd8d0; font-size: 14px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.forum-login-btn { background: #8c2b21; border: none; color: #f0e6e4; padding: 7px 18px; border-radius: 4px; font-size: 13.5px; }
+.forum-login-btn:hover { background: #a6352a; }
+.user-menu {
+  position: absolute; top: 42px; right: 0; width: 150px; background: #1d2224; border: 1px solid #2e3437;
+  border-radius: 6px; overflow: hidden; z-index: 50; box-shadow: 0 12px 30px rgba(0,0,0,.6);
+}
+.user-menu button { display: block; width: 100%; text-align: left; background: transparent; border: none; color: #ccd1d4; padding: 10px 16px; font-size: 13.5px; }
+.user-menu button:hover { background: #262c2f; }
+.forum-body { padding: 20px 24px 60px; flex: 1; }
+.forum-searchbar { display: flex; gap: 8px; margin-bottom: 18px; }
+.forum-searchbar input {
+  flex: 1; max-width: 380px; padding: 8px 14px; background: #191d1f; border: 1px solid #2c3336;
+  border-radius: 4px; color: #dde1e3; font-size: 14px; outline: none;
+}
+.forum-searchbar input:focus { border-color: #7a4a44; }
+.forum-searchbar button { background: #26303a; border: none; color: #c7d0d6; padding: 8px 22px; border-radius: 4px; font-size: 14px; }
+.forum-searchbar button:hover { background: #303c48; }
+.post-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.post-table th { text-align: left; color: #7d8488; font-weight: normal; padding: 8px 10px; border-bottom: 1px solid #262b2e; font-size: 13px; }
+.post-table td { padding: 12px 10px; border-bottom: 1px solid #1d2123; color: #b9bec2; }
+.post-table tr:hover td { background: #161a1c; }
+.post-table .pt-t { color: #d6dade; cursor: pointer; }
+.post-table .pt-t:hover { color: #ff8d7d; }
+.tag-solved { background: #1d3a26; color: #6fc08a; font-size: 12px; padding: 2px 8px; border-radius: 3px; }
+.tag-open { background: #3a1d1d; color: #e07a6a; font-size: 12px; padding: 2px 8px; border-radius: 3px; }
+.forum-post { max-width: 800px; margin: 0 auto; padding: 10px 6px 60px; }
+.forum-post h1 { font-size: 22px; color: #e2e5e7; margin-bottom: 8px; }
+.forum-post .fp-meta { color: #767d81; font-size: 12.5px; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid #24292c; }
+.forum-post p { font-size: 14.5px; line-height: 2.05; color: #c3c8cb; margin-bottom: 14px; }
+.forum-post .post-line { font-size: 15px; line-height: 2.1; color: #9aa0a4; word-break: break-all; }
+.forum-post .fp-warn { background: #241a1a; border: 1px solid #5a2a26; color: #e8a89e; padding: 10px 16px; border-radius: 6px; font-size: 13px; margin: 16px 0; }
+.forum-post .classic { font-family: "KaiTi", "STKaiti", serif; color: #d8d3c8; }
+.forum-blank { text-align: center; padding: 60px 20px; color: #8a9094; }
+.forum-blank .fb-ico { font-size: 44px; margin-bottom: 14px; opacity: .6; }
+.audio-panel { margin: 26px auto 0; max-width: 460px; text-align: center; padding: 20px; background: #14181a; border: 1px solid #262d30; border-radius: 8px; }
+.audio-panel .ap-hint { color: #8a9094; font-size: 13px; margin-bottom: 14px; }
+.audio-panel .ap-btns { display: flex; gap: 12px; justify-content: center; }
+.audio-panel button { background: #243038; border: 1px solid #33414b; color: #cdd6db; padding: 9px 20px; border-radius: 4px; font-size: 13.5px; }
+.audio-panel button:hover { background: #2c3b46; }
+.view-source { margin-top: 16px; text-align: center; }
+.view-source button { background: transparent; border: 1px dashed #3a4348; color: #778085; font-size: 12.5px; padding: 6px 16px; border-radius: 4px; cursor: pointer; }
+.view-source button:hover { color: #cdd6db; border-color: #5a686e; }
+.source-view { margin-top: 16px; text-align: left; background: #0d0f10; border: 1px solid #262d30; border-radius: 6px; padding: 16px; font-family: Consolas, monospace; font-size: 12.5px; color: #9fb2a0; overflow-x: auto; white-space: pre; user-select: text; -webkit-user-select: text; }
+.source-view .cmt { color: #557a55; }
+
+/* 论坛聊天 */
+.fchat { display: flex; flex-direction: column; height: 100%; }
+.fchat-head { padding: 12px 18px; border-bottom: 1px solid #262b2e; color: #dde1e3; font-size: 15px; background: #171a1c; }
+.fchat-msgs { flex: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.fchat-row { display: flex; }
+.fchat-row.me { justify-content: flex-end; }
+.fchat-bubble { max-width: 66%; background: #1c2225; color: #cfd4d7; padding: 10px 14px; border-radius: 6px; font-size: 14px; line-height: 1.7; }
+.fchat-row.me .fchat-bubble { background: #2c3a2e; }
+.fchat-time { text-align: center; color: #62696d; font-size: 11px; margin: 8px 0; }
+
+/* 我的买卖 */
+.trade-tabs { display: flex; gap: 4px; margin-bottom: 18px; }
+.trade-tabs button { background: transparent; border: 1px solid #2c3336; color: #9aa0a4; padding: 7px 22px; border-radius: 4px; font-size: 14px; }
+.trade-tabs button.on { background: #262c2f; color: #dfe3e5; border-color: #465056; }
+.order-card { display: flex; align-items: center; gap: 16px; background: #181d1f; border: 1px solid #2a3134; border-radius: 8px; padding: 16px 20px; margin-bottom: 14px; }
+.order-card .oc-ico { font-size: 30px; }
+.order-card .oc-name { font-size: 15px; color: #dde1e3; }
+.order-card .oc-no { font-size: 12px; color: #767d81; margin-top: 4px; }
+.order-card .oc-price { margin-left: auto; color: #e08a6a; font-size: 16px; }
+.order-card .oc-btn { background: #263038; border: none; color: #cdd6db; padding: 8px 18px; border-radius: 4px; font-size: 13px; }
+.order-card .oc-btn:hover { background: #303c48; }
+.trade-empty { color: #6d7478; text-align: center; padding: 50px; }
+
+/* ================= 商城 ================= */
+.shop { display: flex; flex-direction: column; min-height: 100%; background: #f4f5f7; }
+.shop-top { background: #fff; padding: 14px 26px; font-size: 19px; color: #e4393c; letter-spacing: 2px; border-bottom: 1px solid #eee; }
+.shop-top em { font-style: normal; color: #444; font-size: 13px; letter-spacing: 1px; margin-left: 10px; }
+.shop-main { display: flex; flex: 1; }
+.shop-grid { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; padding: 22px; align-content: start; }
+.pcard { background: #fff; border-radius: 8px; padding: 14px; text-align: center; transition: transform .15s, box-shadow .15s; }
+.pcard:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,.1); }
+.pcard .pc-ico { font-size: 40px; }
+.pcard .pc-name { font-size: 14px; color: #333; margin: 8px 0 4px; }
+.pcard .pc-price { color: #e4393c; font-size: 15px; }
+.pcard .pc-add {
+  margin-top: 10px; width: 100%; background: #e4393c; border: none; color: #fff; padding: 7px 0; border-radius: 15px; font-size: 13px;
+}
+.pcard .pc-add:hover { background: #d22e31; }
+.shop-cart { width: 250px; background: #fff; border-left: 1px solid #eee; padding: 16px; overflow-y: auto; }
+.shop-cart h4 { font-size: 15px; color: #333; margin-bottom: 12px; }
+.cart-item { display: flex; justify-content: space-between; font-size: 13px; color: #555; padding: 7px 0; border-bottom: 1px dashed #eee; }
+.cart-buy { width: 100%; margin-top: 16px; background: #e4393c; border: none; color: #fff; padding: 10px 0; border-radius: 20px; font-size: 15px; }
+.cart-buy:hover { background: #d22e31; }
+.see-you {
+  position: fixed; top: 18%; left: 50%; transform: translateX(-50%);
+  color: #e02020; font-size: 26px; letter-spacing: 14px; z-index: 600; pointer-events: none;
+  text-shadow: 0 0 18px rgba(224,32,32,.8);
+  animation: seeYouPulse 1.2s ease-in-out infinite;
+}
+@keyframes seeYouPulse { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
+
+/* 隐藏文字（选中可见） */
+.hiddenline {
+  color: transparent; user-select: text; -webkit-user-select: text;
+  text-align: center; letter-spacing: 8px; font-size: 17px;
+}
+
+/* 不可选中的纯黑块（黑框遮名） */
+.bb-solid {
+  display: inline-block; width: 60px; height: 15px;
+  background: #000; border-radius: 2px; vertical-align: -2px;
+  user-select: none; -webkit-user-select: none;
+}
+
+/* 浏览器内嵌真实独立网页 */
+.browser-content .page-frame {
+  width: 100%; height: calc(100vh - 230px); min-height: 380px;
+  border: none; display: block; background: #0d0f10;
+}
+
+/* 隐藏商城 */
+.shop.creepy { background: #0d0909; }
+.shop.creepy .shop-top { background: #150d0d; color: #b03a2e; border-bottom: 1px solid #2a1616; }
+.shop.creepy .pcard { background: #180f0f; border: 1px solid #311a1a; }
+.shop.creepy .pcard .pc-name { color: #c8b3a8; }
+.shop.creepy .pcard .pc-price { color: #b03a2e; }
+.shop.creepy .pcard .pc-add { background: #5a1c16; }
+.shop.creepy .shop-cart { background: #120a0a; border-left: 1px solid #2a1616; }
+.shop.creepy .shop-cart h4 { color: #b03a2e; }
+.shop.creepy .cart-item { color: #9a857c; border-bottom-color: #2a1818; }
+.shop.creepy .cart-buy { background: #5a1c16; }
+
+/* 密码可见开关 */
+.pass-eye {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  border: none; background: transparent; font-size: 15px; cursor: pointer;
+  color: #777; padding: 2px 4px; line-height: 1;
+}
+.pass-eye:hover { color: #1a1a1a; }
+.pass-wrap { position: relative; }
+.pass-wrap input { padding-right: 42px !important; }
+
+/* ================= 弹窗 ================= */
+.modal-mask {
+  position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 500;
+  display: flex; align-items: center; justify-content: center;
+}
+.modal {
+  width: 380px; max-width: 92vw; background: #fdfdfd; border-radius: 10px; overflow: hidden;
+  box-shadow: 0 24px 70px rgba(0,0,0,.6);
+}
+.modal.dark { background: #141719; border: 1px solid #2c3336; color: #cfd4d7; }
+.modal-head { padding: 15px 20px; font-size: 15px; color: #222; border-bottom: 1px solid #eee; }
+.modal.dark .modal-head { color: #dfe3e5; border-bottom-color: #262c2f; }
+.modal-body { padding: 22px 20px; font-size: 14px; color: #444; line-height: 1.8; }
+.modal.dark .modal-body { color: #b9c0c3; }
+.modal-body input {
+  width: 100%; padding: 10px 12px; font-size: 14px; border: 1px solid #ccc; border-radius: 4px; outline: none; margin-top: 6px;
+}
+.modal.dark .modal-body input { background: #0e1113; border-color: #333d42; color: #dde1e3; }
+.modal.dark .pass-eye { color: #8a9296; }
+.modal.dark .pass-eye:hover { color: #e8edef; }
+.modal-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 20px; border-top: 1px solid #eee; }
+.modal.dark .modal-foot { border-top-color: #262c2f; }
+.modal-foot button { padding: 8px 22px; border-radius: 4px; font-size: 14px; border: 1px solid #ccc; background: #fff; color: #444; }
+.modal-foot button.btn-red { background: #c0392b; border-color: #c0392b; color: #fff; }
+.modal-foot button.btn-ok { background: #1a6fd6; border-color: #1a6fd6; color: #fff; }
+.modal.shake { animation: shake .4s; }
+@keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(10px); } 60% { transform: translateX(-7px); } 80% { transform: translateX(7px); } }
+
+/* 提示 toast */
+.toast {
+  position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+  background: rgba(20,24,26,.95); color: #e2e7e9; padding: 10px 26px; border-radius: 20px;
+  font-size: 13.5px; z-index: 900; box-shadow: 0 10px 30px rgba(0,0,0,.5);
+  animation: toastIn .3s ease-out;
+}
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ================= Zalgo 闪屏 ================= */
+.zalgo-flash {
+  position: fixed; inset: 0; z-index: 800; background: #000; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 18px;
+}
+.zalgo-flash .zl {
+  color: #c00; font-size: 30px; letter-spacing: 6px; text-shadow: 0 0 22px rgba(200,0,0,.9);
+  animation: zlFlicker .18s steps(2) infinite; white-space: pre-wrap; text-align: center; line-height: 1.5;
+}
+.zalgo-flash .zl.gray { color: #999; font-size: 20px; text-shadow: 0 0 12px rgba(150,150,150,.6); }
+@keyframes zlFlicker { 0% { opacity: 1; transform: translate(1px,-1px); } 50% { opacity: .4; transform: translate(-2px,1px); } 100% { opacity: 1; transform: translate(2px,1px); } }
+
+/* ================= 摄像头 ================= */
+.cam-modal { position: fixed; inset: 0; z-index: 700; background: #000; display: flex; align-items: center; justify-content: center; }
+.cam-modal video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.cam-see {
+  position: fixed; top: 16%; left: 50%; transform: translateX(-50%); z-index: 710;
+  color: #ff2020; font-size: 34px; letter-spacing: 16px; pointer-events: none;
+  text-shadow: 0 0 26px rgba(255,32,32,1); animation: seeYouPulse 1s ease-in-out infinite;
+}
+.cam-info { position: fixed; inset: 0; z-index: 700; background: #050505; display: flex; align-items: center; justify-content: center; }
+.cam-info .ci-text { color: #ddd; font-size: 20px; letter-spacing: 3px; line-height: 2.2; text-align: center; padding: 0 40px; }
+.cam-info .ci-text b { color: #ff6a5a; }
+
+/* ================= 仪式 ================= */
+.ritual {
+  position: fixed; inset: 0; z-index: 750; background: radial-gradient(900px 600px at 50% 45%, #1a0606 0%, #0c0303 55%, #000 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px;
+}
+.ritual h1 { color: #b03a2e; letter-spacing: 14px; font-size: 30px; margin-bottom: 8px; text-shadow: 0 0 30px rgba(176,58,46,.6); }
+.ritual .r-sub { color: #7a5a52; font-size: 13px; letter-spacing: 4px; margin-bottom: 26px; }
+.ritual-items { display: flex; gap: 26px; margin-bottom: 30px; }
+.ritual-item { text-align: center; color: #c8a89c; }
+.ritual-item .ri-ico { font-size: 34px; filter: drop-shadow(0 0 12px rgba(200,60,40,.5)); }
+.ritual-item .ri-nm { margin-top: 8px; font-size: 14px; letter-spacing: 2px; }
+.ritual-steps { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; max-width: 860px; }
+.ritual-step { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ritual-step label { color: #8a6a60; font-size: 12px; letter-spacing: 2px; }
+.ritual-step input {
+  width: 120px; padding: 8px 10px; text-align: center; font-size: 14px;
+  background: #160b0b; border: 1px solid #3a2222; border-radius: 4px; color: #d8c0b5; outline: none;
+}
+.ritual-step input.ok { border-color: #4a7a4a; color: #9fd0a0; }
+.ritual-step input.bad { border-color: #a03030; animation: shake .35s; }
+.ritual-submit { margin-top: 30px; background: #4a1510; border: 1px solid #7a2c22; color: #e0b8ac; padding: 11px 46px; font-size: 15px; letter-spacing: 6px; border-radius: 4px; }
+.ritual-submit:hover { background: #5c1c15; }
+.ritual-err { margin-top: 16px; color: #b03a2e; font-size: 13px; letter-spacing: 3px; }
+
+/* 最终抉择 */
+.final-choice {
+  position: fixed; inset: 0; z-index: 780; background: #000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px;
+}
+.final-choice .fc-q { color: #cfc6c0; font-size: 26px; letter-spacing: 8px; }
+.final-choice .fc-btns { display: flex; gap: 26px; }
+.final-choice .fc-btns button {
+  padding: 13px 44px; font-size: 16px; letter-spacing: 6px; border-radius: 4px;
+  background: transparent; color: #cfc6c0; border: 1px solid #4a3a3a;
+}
+.final-choice .fc-btns button:hover { border-color: #b03a2e; color: #e8c0b5; box-shadow: 0 0 24px rgba(176,58,46,.35); }
+
+/* ================= 结局 ================= */
+.ending {
+  position: fixed; inset: 0; z-index: 790; background: radial-gradient(800px 500px at 50% 40%, #140808 0%, #050505 70%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center;
+}
+.ending .ed-tag { color: #7a5a52; letter-spacing: 8px; font-size: 15px; margin-bottom: 20px; }
+.ending .ed-title { color: #d8c0b5; font-size: 28px; letter-spacing: 6px; line-height: 1.7; max-width: 720px; margin-bottom: 24px; }
+.ending .ed-flavor { color: #6d5a52; font-size: 14px; letter-spacing: 2px; line-height: 2; max-width: 640px; }
+.ending .ed-restart { margin-top: 40px; background: transparent; border: 1px solid #4a3a3a; color: #b5a49a; padding: 11px 40px; font-size: 14px; letter-spacing: 5px; border-radius: 4px; }
+.ending .ed-restart:hover { border-color: #b03a2e; color: #e8c0b5; }
+.ending.news .ed-title { font-size: 22px; text-align: left; }
+.ending.news .news-body { max-width: 640px; text-align: left; color: #b5a49a; font-size: 15px; line-height: 2.3; }
+.ending.news .news-sign { margin-top: 30px; text-align: right; color: #7a6a60; font-size: 13px; letter-spacing: 3px; }
+
+/* ================= 其他应用 ================= */
+.app-simple { flex: 1; display: flex; flex-direction: column; }
+.app-simple .as-body { flex: 1; overflow-y: auto; padding: 20px; }
+.note-item { background: #fff; border: 1px solid #eee; border-radius: 6px; padding: 12px 16px; margin-bottom: 10px; font-size: 14px; color: #333; cursor: pointer; }
+.note-item:hover { background: #fafafa; }
+.note-item .ni-t { font-weight: bold; margin-bottom: 4px; }
+.note-item.locked { color: #999; }
+.sms-item { display: flex; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #f0f0f0; font-size: 13.5px; }
+.sms-item .sm-nm { color: #576b95; width: 110px; flex: 0 0 auto; }
+.sms-item .sm-tx { color: #444; line-height: 1.6; }
+.album-form { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #1a1d20; color: #c8cdd0; }
+.album-input-wrap { position: relative; }
+.album-input-wrap input { padding: 9px 42px 9px 14px; font-size: 14px; background: #101315; border: 1px solid #333c41; color: #dde1e3; border-radius: 4px; outline: none; text-align: center; letter-spacing: 4px; width: 220px; }
+.album-input-wrap .pass-eye { color: #8a9499; }
+.album-input-wrap .pass-eye:hover { color: #dde1e3; }
+.album-form button { background: #263038; border: none; color: #cdd6db; padding: 9px 28px; border-radius: 4px; }
+.album-err { color: #e07a6a; font-size: 13px; min-height: 18px; }
+.douyin-login { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #0f0f0f; color: #cfcfcf; }
+.douyin-login .dy-logo { font-size: 40px; }
+.douyin-login button { background: #fe2c55; border: none; color: #fff; padding: 10px 34px; border-radius: 20px; font-size: 14px; }
+.douyin-login .dy-note { font-size: 12px; color: #777; }
+
+/* 滚动条 */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #9a9a9a; border-radius: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+.forum ::-webkit-scrollbar-thumb { background: #3a4145; }

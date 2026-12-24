@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>运气这个东西真的存在吗 - 识海搜索</title>
+<style>
+body{margin:0;font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#fff;color:#222;user-select:text;-webkit-user-select:text;}
+a{color:#1a0dab;text-decoration:none;}a:hover{text-decoration:underline;}
+.wrap{max-width:860px;margin:0 auto;padding:24px 28px 60px;}
+.se-logo{text-align:center;font-size:42px;font-weight:bold;color:#1a6fd6;letter-spacing:6px;margin:30px 0 22px;}
+.se-logo span{color:#e05c4a;}
+.se-searchbox{display:flex;max-width:560px;margin:0 auto;}
+.se-searchbox input{flex:1;padding:11px 16px;font-size:15px;border:2px solid #1a6fd6;border-right:none;border-radius:20px 0 0 20px;outline:none;}
+.se-searchbox button{padding:0 30px;background:#1a6fd6;color:#fff;border:none;border-radius:0 20px 20px 0;font-size:15px;cursor:pointer;}
+.se-history{margin:26px auto 0;max-width:560px;}
+.se-history h4{font-size:13px;color:#999;margin-bottom:8px;}
+.hi{display:flex;align-items:center;gap:8px;padding:7px 4px;font-size:13.5px;color:#1a0dab;cursor:pointer;border-radius:4px;}
+.hi:hover{background:#f4f7ff;}
+.hi.locked{color:#b5b5b5;cursor:not-allowed;}
+.se-hot{margin:30px auto 0;max-width:560px;}
+.se-hot h4{font-size:13px;color:#999;margin-bottom:8px;}
+.hot-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.hot-card{border:1px solid #eee;border-radius:8px;padding:12px 14px;cursor:pointer;}
+.hot-card:hover{box-shadow:0 4px 14px rgba(0,0,0,.08);}
+.hot-card .hc-t{font-size:14px;color:#222;line-height:1.5;}
+.hot-card .hc-s{font-size:12px;color:#999;margin-top:6px;}
+.se-results{padding:22px 12%;}
+.rq{font-size:14px;color:#777;padding-bottom:12px;border-bottom:1px solid #eee;}
+.result-item{padding:16px 4px;border-bottom:1px solid #f0f0f0;cursor:pointer;}
+.result-item:hover{background:#fafcff;}
+.ri-t{font-size:16px;color:#1a0dab;}
+.ri-u{font-size:12px;color:#2e8b57;margin:4px 0;}
+.ri-d{font-size:13px;color:#666;line-height:1.6;}
+.no-results{padding:40px;text-align:center;color:#999;font-size:15px;}
+.se-sugg{margin-top:26px;}
+.se-sugg h4{font-size:13px;color:#999;margin-bottom:10px;}
+.sugg{display:inline-block;padding:6px 14px;margin:0 8px 8px 0;background:#f2f6ff;border:1px solid #d9e4ff;border-radius:16px;font-size:13px;color:#1a0dab;cursor:pointer;}
+.article{max-width:780px;margin:0 auto;padding:30px 24px 60px;}
+.article h1{font-size:24px;color:#111;margin-bottom:10px;line-height:1.4;}
+.art-src{color:#8c8c8c;font-size:13px;margin-bottom:22px;}
+.article p{font-size:15px;line-height:2;color:#333;margin-bottom:14px;text-indent:2em;}
+.ad-school{margin-top:30px;padding:18px 22px;background:linear-gradient(120deg,#eef6ff,#f6f9ff);border:1px solid #cfe3ff;border-radius:10px;cursor:pointer;}
+.ad-school b{color:#1a6fd6;}
+</style>
+</head>
+<body>
+<div class="se-results">
+<div class="rq">“运气这个东西真的存在吗” —— 为您找到约 3 条结果</div>
+<div class="result-item" data-u="luckpost.html"><div class="ri-t">当你运气不好怎么办</div><div class="ri-u">tieba.qianmo.com/p/2093412235</div><div class="ri-d">楼主说，运气是实力的一部分……（千度贴吧 · 命运吧）</div></div>
+<div class="result-item" data-u="aaa.html"><div class="ri-t">AAA大师转运</div><div class="ri-u">www.dashizhuanyun.com</div><div class="ri-d">AAA大师在线转运，三天见效，无效退款！</div></div>
+<div class="result-item" data-u="science.html"><div class="ri-t">科学的解释运气</div><div class="ri-u">zhuanlan.kepu.cn/luck-science</div><div class="ri-d">从统计学角度聊聊：运气可以被科学解释吗？</div></div>
+</div>
+
+<script>
+var SAVE_KEY='yexz_save_v1';
+function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){return null;}}
+function writeSave(s){try{localStorage.setItem(SAVE_KEY,JSON.stringify(s));}catch(e){}}
+function patchFlags(patch){var s=loadSave()||{flags:{},wxUnread:{}};s.unlocked=true;s.flags=Object.assign({},s.flags,patch);if(!s.wxUnread)s.wxUnread={};writeSave(s);}
+function isPast(){return new Date()<new Date(2026,6,1);}
+function post(type,extra){try{parent.postMessage(Object.assign({type:type},extra||{}),'*');}catch(e){}}
+window.addEventListener('load',function(){post('url',{url:location.href,fake:document.title||location.href});});
+</script>
+
+<script>
+document.querySelectorAll('.result-item').forEach(function(r){
+  r.addEventListener('click', function(){ location.href = r.dataset.u; });
+});
+</script>
+</body>
+</html>

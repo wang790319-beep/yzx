@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>当你运气不好怎么办 - 千度贴吧</title>
+<style>
+body{margin:0;font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#fff;color:#222;user-select:text;-webkit-user-select:text;}
+.qdb{max-width:720px;margin:0 auto;padding:26px 20px 80px;}
+.qdb h1{font-size:22px;color:#222;margin-bottom:6px;}
+.qdb-bar{font-size:12px;color:#999;margin-bottom:18px;}
+.post-line{font-size:15px;line-height:2.2;color:#2c2c2c;word-break:break-all;}
+.post-line.weird{color:#5a3b3b;}
+.post-line.zal{color:#8a1010;font-size:22px;font-weight:bold;letter-spacing:4px !important;}
+.post-line.zal-light{color:#7a1010;font-weight:bold;}
+.post-line.morph{color:#a00;font-weight:bold;letter-spacing:2px;}
+.qdb-end{text-align:center;color:#bbb;padding:30px 0;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="qdb" id="qdb">
+<h1>当你运气不好怎么办</h1>
+<div class="qdb-bar">千度贴吧 · 命运吧 · 楼主：匿名用户 · 2025-12-28</div>
+</div>
+<script>
+var SAVE_KEY='yexz_save_v1';
+function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){return null;}}
+function writeSave(s){try{localStorage.setItem(SAVE_KEY,JSON.stringify(s));}catch(e){}}
+function post(type,extra){try{parent.postMessage(Object.assign({type:type},extra||{}),'*');}catch(e){}}
+window.addEventListener('load',function(){post('url',{url:location.href,fake:'tieba.qianmo.com/p/2093412235'});});
+var TYPO={'运':'沄','气':'汽','是':'昰','实':'时','力':'刀','一':'壹','部':'步','分':'份'};
+function rint(a,b){return Math.floor(a+Math.random()*(b-a+1));}
+function corrupt(t,n){var c=t.split('');for(var k=0;k<n;k++){var i=rint(0,c.length-1);if(TYPO[c[i]])c[i]=TYPO[c[i]];else if(Math.random()<0.3)c[i]=' ';}return c.join('');}
+function luckLine(i){var lv=i/29;
+  if(i<4)return {cls:'',text:'运气是实力的一部分'};
+  if(i<9)return {cls:'weird',text:corrupt('运气是实力的一部分',1+(i-4))};
+  if(i<14){var t=corrupt('运气是实力的一部分',2+(i-9)*2);if(Math.random()<0.5)t=t.slice(0,rint(4,6))+'…';return {cls:'weird',text:t};}
+  if(i<20){var t2=corrupt('运气是实力的一部分',3+(i-14));if(Math.random()<lv)t2=t2.replace('部分','一部');if(Math.random()<lv*0.7)t2=t2.split('').join(Math.random()<0.25?' ':'');return {cls:'morph',text:t2};}
+  if(i<26){var t3=corrupt(Math.random()<lv*1.2?'你真的甘心吗':'运气是实力的一部分',3+(i-20));if(Math.random()<0.5)t3+='…';return {cls:'morph',text:t3};}
+  if(i<29)return {cls:'zal-light',text:corrupt('你真的甘心吗',2+(i-26))};
+  return {cls:'zal',text:'你真的甘心吗'};
+}
+var ZALGO_COLORS=['#c00','#7a0d0d','#a33030','#4d0505','#901010'];
+function zalgoShadows(text,intensity){var sh=[];var n=4+rint(0,intensity*2);for(var i=0;i<n;i++){var x=rint(-3,3),y=rint(-2,2);var c=ZALGO_COLORS[rint(0,ZALGO_COLORS.length-1)];var b=Math.random()<0.3?' 1px':'';sh.push(x+'px '+y+'px'+b+' '+c);}return sh.join(', ');}
+var qdb=document.getElementById('qdb');
+var html='';
+for(var i=0;i<30;i++){
+  var r=luckLine(i);
+  var spacing=i<4?'0em':(0.04+i*0.05+Math.random()*i*0.035).toFixed(2)+'em';
+  var rot=i>=20?'transform:rotate('+(Math.random()*2.4-1.2).toFixed(1)+'deg);':'';
+  html+='<div class="post-line '+r.cls+'" style="letter-spacing:'+spacing+';'+rot+'">'+r.text+'</div>';
+}
+html+='<div class="qdb-end">—— 本楼到此为止，下面没有了 ——</div>';
+qdb.innerHTML=html;
+qdb.querySelectorAll('.post-line.zal').forEach(function(el){el.style.textShadow=zalgoShadows(el.textContent,8);});
+qdb.querySelectorAll('.post-line.zal-light').forEach(function(el){el.style.textShadow=zalgoShadows(el.textContent,3);});
+var triggered=false;
+window.addEventListener('scroll',function(){
+  if(triggered)return;
+  if(window.scrollY+window.innerHeight>=document.body.scrollHeight-30){
+    triggered=true;
+    var s=loadSave()||{flags:{},wxUnread:{}};
+    s.unlocked=true;
+    s.flags=Object.assign({},s.flags,{secretReceived:true,securityNotice:true});
+    s.wxUnread=Object.assign({},s.wxUnread,{mystery:1,sec:1});
+    writeSave(s);
+    try{localStorage.setItem('yexz_pending_toast','1');}catch(e){}
+  }
+});
+</script>
+</body>
+</html>

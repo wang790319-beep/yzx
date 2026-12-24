@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>此页面已被拦截</title>
+<style>
+body{margin:0;font-family:"Microsoft YaHei",sans-serif;background:#fff;}
+.block-page{max-width:680px;margin:60px auto;text-align:center;padding:0 20px;}
+.bp-logo{font-size:56px;margin-bottom:18px;}
+h1{font-size:24px;color:#c0392b;letter-spacing:4px;margin-bottom:14px;}
+p{font-size:14px;color:#666;line-height:2;margin:6px 0;}
+.bp-stamp{display:inline-block;margin-top:26px;padding:8px 30px;border:3px solid #c0392b;color:#c0392b;font-size:18px;letter-spacing:8px;transform:rotate(-6deg);border-radius:4px;}
+</style>
+</head>
+<body>
+<div class="block-page">
+<div class="bp-logo">🛡</div>
+<h1>此页面已被拦截</h1>
+<p>国家反诈中心 · 中国互联网违法和不良信息举报中心 提醒您：</p>
+<p>您访问的网页涉嫌宣扬封建迷信、实施"转运"类诈骗活动。</p>
+<p>根据《中华人民共和国网络安全法》相关规定，该页面已被依法拦截处理。</p>
+<p style="margin-top:14px">请广大网民提高警惕：所谓"大师转运"皆为骗局，切勿轻信，谨防上当受骗！</p>
+<div class="bp-stamp">已拦截</div>
+</div>
+
+<script>
+var SAVE_KEY='yexz_save_v1';
+function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){return null;}}
+function writeSave(s){try{localStorage.setItem(SAVE_KEY,JSON.stringify(s));}catch(e){}}
+function patchFlags(patch){var s=loadSave()||{flags:{},wxUnread:{}};s.unlocked=true;s.flags=Object.assign({},s.flags,patch);if(!s.wxUnread)s.wxUnread={};writeSave(s);}
+function isPast(){return new Date()<new Date(2026,6,1);}
+function post(type,extra){try{parent.postMessage(Object.assign({type:type},extra||{}),'*');}catch(e){}}
+window.addEventListener('load',function(){post('url',{url:location.href,fake:document.title||location.href});});
+</script>
+
+</body>
+</html>
