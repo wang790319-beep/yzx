@@ -363,7 +363,7 @@ function initLock() {
   const showHint = () => {
     modal({
       title: '密码提示',
-      body: `<div class="hint-line">6678r68s</div>
+      body: `<div class="hint-line">6676r68s</div>
              <div class="blackbox">太极初分两仪开，<br>阴阳交错自往来。<br>符文转轮半周去，<br>数符守位不离台。<br>两两成爻归十六，<br>四字悬机隐玉胎。<br>倒转乾坤退三候，<br>玄门一叩见真才。</div>`,
       foot: [{ label: '知道了', cls: 'btn-ok' }]
     });
