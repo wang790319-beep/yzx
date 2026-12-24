@@ -88,6 +88,7 @@ const S = {
     albumTries: 0,
     shopSeq: 0,
     shopRevealed: false,
+    foRead: false, // 是否已找到佛文（氶尣帖）——隐藏商城触发条件之一
     masterSeen: false, // 是否经历过时间机关（微信"大师"模式）——论坛在此之前不开放
   },
   browStack: [],
@@ -636,7 +637,7 @@ setInterval(() => {
     if (!d || !d.flags) return;
     savePollStarted = true;
     let changed = false;
-    ['secretReceived', 'securityNotice', 'forumLoggedIn', 'shopSeq', 'shopRevealed'].forEach(k => {
+    ['secretReceived', 'securityNotice', 'forumLoggedIn', 'shopSeq', 'shopRevealed', 'foRead'].forEach(k => {
       if (d.flags[k] !== undefined && S.flags[k] !== d.flags[k]) { S.flags[k] = d.flags[k]; changed = true; }
     });
     if (d.wxUnread) {

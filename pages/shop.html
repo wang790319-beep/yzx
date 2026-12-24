@@ -62,7 +62,7 @@ function shuffle(a){var r=a.slice();for(var i=r.length-1;i>0;i--){var j=Math.flo
 </script>
 
 <script>
-var ORDER=['汉堡','电脑','充电宝','黑笔'];
+var ORDER=['鼠标','抽纸','运动袜','机械键盘'];
 var NORMAL=[{n:'汉堡',p:19.9,e:'🍔'},{n:'电脑',p:5999,e:'💻'},{n:'充电宝',p:129,e:'🔋'},{n:'黑笔',p:3.5,e:'🖊'},{n:'机械键盘',p:299,e:'⌨️'},{n:'鼠标',p:89,e:'🖱'},{n:'抽纸',p:12.9,e:'🧻'},{n:'运动袜',p:9.9,e:'🧦'}];
 var CREEPY=[{n:'生辰八字',p:1999,e:'📜'},{n:'头发',p:1999,e:'✂️'},{n:'指甲',p:1999,e:'💅'},{n:'照片',p:1999,e:'📷'},{n:'贴身衣物',p:1999,e:'👕'}];
 var DECOYS=[{n:'符纸',p:66,e:'🧧'},{n:'檀香',p:88,e:'🪔'},{n:'红绳',p:33,e:'🧵'},{n:'铜钱',p:99,e:'🪙'},{n:'白蜡烛',p:22,e:'🕯'},{n:'罗盘',p:520,e:'🧭'}];
@@ -88,12 +88,18 @@ function render(){{
       if(n===ORDER[seq]){{
         seq++;
         patchFlags({shopSeq:seq});
-        if(n==='充电宝'){{ var s=document.createElement('div');s.className='see-you';s.textContent='我看到你了';document.body.appendChild(s);setTimeout(function(){{s.remove();}},2300); }}
+        if(seq===3){{ var s=document.createElement('div');s.className='see-you';s.textContent='我看到你了';document.body.appendChild(s);setTimeout(function(){{s.remove();}},2300); }}
         if(seq===4){{
-          setTimeout(function(){{
-            patchFlags({shopRevealed:true});
+          if(state().foRead){{
+            setTimeout(function(){{
+              patchFlags({shopRevealed:true});
+              glitch(render);
+            }},700);
+          }}else{{
+            // 未找到佛文：隐藏内容不会触发
+            patchFlags({shopSeq:0});
             glitch(render);
-          }},700);
+          }}
           return;
         }}
         render();
